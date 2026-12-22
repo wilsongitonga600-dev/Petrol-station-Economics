@@ -1,0 +1,19 @@
+{
+  "name": "petrol-economics-demo-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Isolated guest demo API for the Petrol Station Economics portfolio demo",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "cookie": "^1.0.2",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.1.0",
+    "helmet": "^8.1.0",
+    "pg": "^8.16.3"
+  }
+}
