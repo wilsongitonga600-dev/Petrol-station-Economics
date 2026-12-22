@@ -92,6 +92,8 @@ async function requireDemoSession(req, res, next) {
       return fail(res, 401, 'Your demo session has expired. Refresh the page to start a new one.');
     }
     req.demoSessionId = result.rows[0].id;
+    // Refresh the browser cookie as well as the database expiry (sliding 30-day session).
+    res.cookie(COOKIE_NAME, token, cookieOptions(SESSION_MS));
     next();
   } catch (err) {
     next(err);
@@ -107,6 +109,8 @@ const sessionLimiter = rateLimit({
 
 app.get('/api/petrol-demo/session', sessionLimiter, async (req, res, next) => {
   try {
+    // Purge expired identities and their records on every new page/session handshake.
+    await pool.query('DELETE FROM demo_sessions WHERE expires_at <= now()');
     const existing = readCookie(req);
     if (existing && existing.length >= 40 && existing.length <= 100) {
       const check = await pool.query(
