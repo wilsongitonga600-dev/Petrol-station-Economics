@@ -393,18 +393,14 @@ input[type=number] { -moz-appearance: textfield; }
 <script>
   (async function () {
     try {
-      if (typeof sb === 'undefined' || !sb.auth) {
-        throw new Error('Connection to the server didn\'t load properly. Please refresh the page and try again.');
-      }
-      const profile = await Promise.race([
-        requireAuth('attendant'),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('Session check timed out.')), 15000)),
+      await Promise.race([
+        window.demoSessionReady,
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Demo session timed out.')), 15000)),
       ]);
-      if (!profile) return;
       document.getElementById('authLoading').style.display = 'none';
       document.querySelector('.lb-wrap').style.display = 'block';
     } catch (err) {
-      document.getElementById('authLoading').textContent = err.message || 'Something went wrong loading this page.';
+      document.getElementById('authLoading').textContent = err.message || 'Could not start demo mode. Please refresh.';
       document.getElementById('authLoading').style.color = '#FF8A8F';
     }
   })();
