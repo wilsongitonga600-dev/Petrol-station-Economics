@@ -59,7 +59,7 @@ Enter the demo role password when prompted. This creates only the demo tables in
 
 ```sh
 cd /opt/petrol-economics-demo-api
-npm ci --omit=dev
+npm install --omit=dev
 cp .env.example .env
 chmod 600 .env
 ```
@@ -79,6 +79,14 @@ DEMO_TRUST_PROXY=1
 If the password contains URL-reserved characters, URL-encode it. Keep `.env` private and out of Git.
 
 ## 4. Run it with systemd
+
+Create a dedicated Linux service account and make the deployed directory readable by it:
+
+```sh
+sudo useradd --system --home /opt/petrol-economics-demo-api --shell /usr/sbin/nologin petrol-demo
+sudo chown -R petrol-demo:petrol-demo /opt/petrol-economics-demo-api
+sudo chmod 600 /opt/petrol-economics-demo-api/.env
+```
 
 Create `/etc/systemd/system/petrol-economics-demo.service`:
 
@@ -107,7 +115,7 @@ ReadWritePaths=/opt/petrol-economics-demo-api
 WantedBy=multi-user.target
 ```
 
-Create a dedicated Linux service account and grant it read access to the app directory and `.env`. Then:
+Then enable the service:
 
 ```sh
 sudo systemctl daemon-reload
