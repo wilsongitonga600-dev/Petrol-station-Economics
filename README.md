@@ -1,252 +1,189 @@
-⛽ Shift Reconciliation System
+# Petrol Station Economics — Shift Reconciliation & Management
 
-A cloud-based shift reconciliation and reporting system built for Shell petrol stations. The application replaces manual paper reconciliation with a secure, multi-user web application that records shift data, generates reports, and provides real-time station analytics.
+A web-based petrol station operations system designed to make shift reconciliation more accurate, traceable, and easier to manage. It replaces manual paper-based calculations with structured digital records, automatic sales and variance calculations, and reporting tools.
 
-🚀 Live Demo
+This repository contains **two related experiences**:
 
-🌐 Demo: https://wilsongitonga600-dev.github.io/Petrol-station-Economics/shift-app/
+1. **Public portfolio demo** — a guest-accessible version for visitors to try the reconciliation workflows without creating an account.
+2. **Official authenticated application** — the operational multi-user system for petrol station attendants and managers, with login, role-based access, dashboards, and user management.
 
-«🔒 Note: The live application requires a valid user account to sign in. Public registration is disabled because the system uses secure role-based authentication for petrol station staff.»
-
----
-
-📖 Overview
-
-The system allows petrol station attendants to record end-of-shift fuel sales using pump meter readings, reconcile those sales against money collected, and securely save every shift to a centralized Supabase database.
-
-Managers have access to station-wide dashboards, reports, user management, and analytics, while attendants can access only their own shifts.
-
-The application is hosted on GitHub Pages and uses Supabase for authentication, database storage, and security.
+> **Branch note:** The public demo implementation is maintained on the `demo-mode` branch. The official application remains the authenticated production-oriented version. The demo branch is separate and should not be merged into production without an intentional review.
 
 ---
 
-✨ Features
+## Project purpose
 
-🔐 Secure Authentication
+The purpose of this project is to digitize the daily reconciliation work carried out at petrol stations. Staff can enter pump readings and payment totals, while the application calculates litres sold, fuel sales, money collected, and any reconciliation variance.
 
-- Email & password login
-- Role-based access control (Admin & Attendant)
-- Protected application pages
-- Secure logout
-- Automatic session management
+The wider management application builds on those records to support oversight, reporting, accountability, and user administration.
 
----
+### Who this project is for
 
-⛽ Shift Reconciliation
-
-Record complete shift information including:
-
-Fuel Sales
-
-- Diesel
-- V-Power
-- Unleaded (Petrol)
-
-Each fuel grade supports:
-
-- Pump A opening & closing readings
-- Pump B opening & closing readings
-- Automatic litres calculation
-- Automatic sales calculation
+- **Petrol station attendants:** recording shift readings, payments, and reconciliation results.
+- **Station supervisors and managers:** reviewing shift records, identifying shortages or excesses, and monitoring station performance.
+- **Administrators:** managing staff access and reviewing station-wide information.
+- **Portfolio visitors and prospective employers:** exploring the public demo to understand the application's workflows and implementation.
 
 ---
 
-💰 Payment Recording
+## 1. Public portfolio demo
 
-Supports all common station payment methods:
+The demo is intended to let a visitor explore the reconciliation experience without registering or signing in.
 
-- M-Pesa
-- Cash Drop
-- Card (PDQ)
-- Shell Card
-- Invoices
+### Demo capabilities
 
-The application automatically calculates:
+- Enter fuel pump opening and closing readings.
+- Calculate litres sold and fuel sales.
+- Record payment totals, including M-Pesa, cash drop, card/PDQ, Shell Card, and invoices.
+- Calculate total sales, total money collected, and reconciliation variance.
+- Save, view, edit, and delete demo reconciliation records.
+- Use the Lubes & LPG workflow.
+- Retain a guest's records for approximately 30 days, subject to the demo session expiry policy.
 
-- Total Fuel Sales
-- Total Money Collected
-- Variance
-- Balanced / Short / Over status
+### Guest privacy and isolation
 
----
+Each browser receives a separate random guest session. The demo API resolves that session on the server and scopes record operations to it. One guest cannot access another guest's demo records through the API. The browser does not connect directly to PostgreSQL.
 
-📝 Shift Management
+The demo uses a **separate PostgreSQL database and API**. It is not intended to use the official application's Supabase authentication or production records.
 
-- Save shifts
-- Edit saved shifts
-- Delete shifts
-- Cloud synchronization
-- Personal shift history
+### Demo pages and technical files
 
----
+- [Reconciliation demo page](shift-app/demo/reconciliation.html)
+- [Lubes & LPG demo page](shift-app/demo/lubes-lpg.html)
+- [Demo API implementation](shift-app/demo-api/server.js)
+- [Demo database schema](shift-app/demo-api/schema.sql)
+- [Demo deployment guide](shift-app/demo-api/DEPLOYMENT.md)
+- [Demo architecture and operating notes](shift-app/DEMO-MODE.md)
 
-👷 Attendant Dashboard
+### Live-demo status
 
-Each attendant has a personal dashboard showing:
+The demo code is committed on the `demo-mode` branch, but the public interactive demo is **not live until its dedicated API and database have been deployed and the same-origin HTTPS reverse proxy has been configured**. The HTML files in the repository are source files, not a claim that the complete guest demo is currently operational on GitHub Pages.
 
-- Total shifts worked
-- Total fuel sales
-- Total litres sold
-- Total shortages
-- Total excess
-- Date-range filtering
-- Historical performance
-
-Attendants can only access their own records.
+The intended deployment serves the demo pages and API from the same HTTPS origin. See the [deployment guide](shift-app/demo-api/DEPLOYMENT.md) before publishing the interactive demo.
 
 ---
 
-📊 Admin Dashboard
+## 2. Official application — login and management
 
-Managers can access:
+The official application is the authenticated multi-user version intended for real operational use.
 
-- Station-wide statistics
-- Total station sales
-- Fuel sales summaries
-- Litres sold by fuel grade
-- Date-range filtering
-- Combined data from all attendants
+### Attendant experience
 
----
+Authenticated attendants can:
 
-👥 User Management
+- Sign in to their accounts.
+- Record and reconcile their shifts.
+- Save, edit, and delete their own shift records, subject to permissions.
+- Review personal shift history and performance.
+- Use the reconciliation calculations and supported station workflows.
 
-Administrators can:
+### Management and administrator experience
 
-- Create attendant accounts
-- Activate attendants
-- Deactivate attendants
-- Manage user access
+Authorized managers and administrators can use management features such as:
 
-Account creation is handled securely through a Supabase Edge Function.
+- Station-wide statistics and sales summaries.
+- Fuel sales and litres reporting.
+- Date-range filtering and historical review.
+- Attendant account administration.
+- Activating and deactivating user access.
+- Reviewing combined station information according to role permissions.
 
----
+The official application uses Supabase Authentication and PostgreSQL Row-Level Security (RLS) for authentication and data access control. Attendant access is restricted to their own records, while authorized administrators can access management information.
 
-🛡️ Security
+**Official application entry point:** [Open the existing hosted application](https://wilsongitonga600-dev.github.io/Petrol-station-Economics/shift-app/)
 
-The application uses Supabase Authentication together with PostgreSQL Row-Level Security (RLS).
-
-Security features include:
-
-- Secure login
-- Protected routes
-- Role-based permissions
-- User data isolation
-- Admin-only management pages
-- Server-side account creation
-
-Attendants can access only their own reconciliation records.
-
-Administrators can access station-wide information.
+The official application requires a valid user account. Public registration is disabled.
 
 ---
 
-🛠️ Technology Stack
+## Core reconciliation workflow
 
-Frontend
+1. The user enters pump meter readings for the shift.
+2. The application calculates litres sold for each fuel grade.
+3. The application calculates fuel sales from the readings and prices.
+4. The user enters the amounts collected through the supported payment methods.
+5. The application calculates total money collected and the difference against sales.
+6. The reconciliation result is saved to the relevant application database.
+7. Authorized users can review saved records and reporting views.
 
+## Technology
+
+### Frontend
 - HTML5
 - CSS3
 - Vanilla JavaScript
 
-Backend
-
+### Official application
 - Supabase Authentication
-- PostgreSQL Database
-- Row-Level Security (RLS)
+- PostgreSQL
+- PostgreSQL Row-Level Security (RLS)
 - Supabase Edge Functions
 
-Hosting
+### Public demo
+- Express.js API
+- PostgreSQL in a dedicated demo database
+- HttpOnly guest-session cookie
+- Server-side session-scoped data access
 
-- GitHub Pages
+### Hosting
+- Official application: GitHub Pages frontend with Supabase services.
+- Intended demo deployment: static pages and API served through the portfolio's HTTPS origin, with Nginx reverse proxying API requests to the demo service.
 
 ---
 
-📂 Project Structure
+## Repository structure
 
+```text
 shift-app/
+├── demo/
+│   ├── index.html
+│   ├── reconciliation.html
+│   ├── lubes-lpg.html
+│   ├── demo-api-client.js
+│   ├── demo-shift-data.js
+│   └── demo-lubes-lpg-data.js
+├── demo-api/
+│   ├── server.js
+│   ├── schema.sql
+│   ├── package.json
+│   ├── .env.example
+│   └── DEPLOYMENT.md
+├── reconciliation.html
+├── schema.sql
+├── auth-guard.js
+├── shift-data.js
+└── supabase-client.js
+```
 
-│── index.html
-│── reconciliation.html
-│── attendant-dashboard.html
-│── admin-dashboard.html
-│── admin-users.html
-│── auth-guard.js
-│── shift-data.js
-│── supabase-client.js
-│── schema.sql
-│── QUERIES.sql
-│── ARCHITECTURE.md
-│── SETUP.md
-└── CASE_STUDY.md
-
----
-
-⚙️ How It Works
-
-1. 🔑 User logs in.
-2. ✅ The system verifies the user's role.
-3. ⛽ Fuel meter readings are entered.
-4. 🧮 Fuel sales are calculated automatically.
-5. 💵 Payment totals are entered.
-6. 📈 Variance is calculated automatically.
-7. ☁️ The reconciliation is saved securely in Supabase.
-8. 📊 Dashboards and reports update automatically.
+The tree above highlights the principal official and demo files; it is not an exhaustive listing of every file in the repository.
 
 ---
 
-✅ Current Capabilities
+## Security and deployment boundary
 
-- Multi-user authentication
-- Cloud database storage
-- Real-time synchronization
-- Shift creation
-- Shift editing
-- Shift deletion
-- Date-range reporting
-- Fuel-grade analytics
-- Station-wide reporting
-- Personal dashboards
-- Admin dashboards
-- Secure role-based access
-- User account management
+The demo and official application are separate by design:
+
+- Demo guest sessions and demo records belong in the dedicated demo database.
+- Official accounts and production records remain in the official Supabase environment.
+- The demo API must not be configured with production database credentials or Supabase service-role secrets.
+- The demo API must be deployed behind HTTPS and a same-origin reverse proxy as described in its deployment guide.
+- Do not treat the demo as a production records system.
 
 ---
 
-🚧 Planned Features
+## Project goals
 
-The project is actively being developed. Planned enhancements include:
-
-- Password reset workflow
-- Pump assignment management
-- Tank dip recording
-- Fuel delivery tracking
-- Inventory management
-- Audit log interface
-- Offline synchronization
-- Notifications
-- Android APK
-- Multi-branch support
+- Reduce manual reconciliation errors.
+- Make shift calculations consistent and repeatable.
+- Improve visibility of shortages, excesses, and sales.
+- Give attendants a practical digital recording workflow.
+- Give managers reporting and staff-management capabilities.
+- Provide a safe public demonstration of the workflow without exposing official user accounts or production records.
 
 ---
 
-🎯 Why This Project?
+## Author
 
-This project was built to modernize the reconciliation process used in petrol stations by replacing paper records with a secure cloud-based solution.
+**Wilson Gitonga**
 
-The goals are to:
-
-- Reduce reconciliation errors
-- Improve accountability
-- Simplify reporting
-- Provide real-time station analytics
-- Enable secure multi-user access
-- Create a scalable platform for future station management features
-
----
-
-👨‍💻 Author
-
-Wilson Gitonga
-
-Designed and developed as a real-world software solution for petrol station operations and as a full-stack software engineering portfolio project.
+Designed and developed as a real-world petrol station operations solution and a full-stack software engineering portfolio project.
