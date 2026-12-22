@@ -64,8 +64,13 @@ function readCookie(req) {
   return null;
 }
 function validDate(value) {
-  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
-    !Number.isNaN(Date.parse(value + 'T00:00:00Z'));
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(value + 'T00:00:00Z');
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+function validUuid(value) {
+  return typeof value === 'string' &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 function isObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -185,6 +190,7 @@ app.post('/api/petrol-demo/shifts', async (req, res, next) => {
 
 app.patch('/api/petrol-demo/shifts/:id', async (req, res, next) => {
   try {
+    if (!validUuid(req.params.id)) return fail(res, 400, 'Invalid shift ID.');
     const b = req.body || {};
     if (!validDate(b.shift_date) || !['Morning', 'Afternoon', 'Night'].includes(b.shift_name) ||
         !isObject(b.fuels) || !isObject(b.money) ||
@@ -206,6 +212,7 @@ app.patch('/api/petrol-demo/shifts/:id', async (req, res, next) => {
 
 app.delete('/api/petrol-demo/shifts/:id', async (req, res, next) => {
   try {
+    if (!validUuid(req.params.id)) return fail(res, 400, 'Invalid shift ID.');
     const result = await pool.query(
       'DELETE FROM demo_shift_reconciliations WHERE id=$1 AND session_id=$2',
       [req.params.id, req.demoSessionId]
@@ -266,6 +273,7 @@ app.post('/api/petrol-demo/lubes-lpg', async (req, res, next) => {
 
 app.patch('/api/petrol-demo/lubes-lpg/:id', async (req, res, next) => {
   try {
+    if (!validUuid(req.params.id)) return fail(res, 400, 'Invalid Lubes & LPG entry ID.');
     const b = req.body || {};
     if (!validDate(b.sale_date) || !isObject(b.lubes) || !isObject(b.lpg) ||
         !numeric(b.lubes_total) || !numeric(b.lpg_total) || !numeric(b.grand_total)) {
@@ -289,6 +297,7 @@ app.patch('/api/petrol-demo/lubes-lpg/:id', async (req, res, next) => {
 
 app.delete('/api/petrol-demo/lubes-lpg/:id', async (req, res, next) => {
   try {
+    if (!validUuid(req.params.id)) return fail(res, 400, 'Invalid Lubes & LPG entry ID.');
     const result = await pool.query(
       'DELETE FROM demo_lubes_lpg_sales WHERE id=$1 AND session_id=$2',
       [req.params.id, req.demoSessionId]
